@@ -1,6 +1,6 @@
 // Verificación rápida antes de cada commit: node check.mjs
 // Comprueba la sintaxis del JS de la app y que los JSON son válidos. No cambia nada ni necesita dependencias.
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,12 +41,21 @@ const json = rel => {
   catch (e) { mal(rel + ': ' + e.message); }
 };
 
+// los archivos que sw.js guarda en caché tienen que existir (si falta uno, la instalación del service worker falla)
+const cacheSw = () => {
+  const m = readFileSync(join(root, 'www/sw.js'), 'utf8').match(/C='(mi-carrito-v\d+)',F=\[([^\]]+)\]/);
+  if (!m) return mal('www/sw.js: no se encuentra la cabecera C=…,F=[…] de la caché');
+  const faltan = [...m[2].matchAll(/'([^']+)'/g)].map(x => x[1]).filter(f => f !== './' && !existsSync(join(root, 'www', f)));
+  if (faltan.length) mal('www/sw.js: faltan archivos de la caché: ' + faltan.join(', ')); else ok('www/sw.js: archivos de la caché (' + m[1] + ')');
+};
+
 try {
   scriptsHtml('www/index.html');
   scriptsHtml('www/login.html');
   nodeCheck(join(root, 'www/sw.js'), 'www/sw.js');
   json('capacitor.config.json');
   json('www/manifest.json');
+  cacheSw();
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 
 if (fallos) { console.error(`\n${fallos} fallo(s). No hagas commit hasta arreglarlo.`); process.exit(1); }
