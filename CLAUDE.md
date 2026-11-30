@@ -17,6 +17,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 There is no build step, bundler, linter or test suite. The app is static files in `www/`.
 
+- **Check before every commit:** run `node check.mjs`. It extracts the inline `<script>` blocks from `www/index.html` and `www/login.html` and runs `node --check` on them (errors show the real HTML line), checks `www/sw.js`, and parses `capacitor.config.json` and `www/manifest.json`. It has no dependencies and lives outside `www/`, so it isn't deployed. Don't commit if it fails.
+- **Watching the deploys:** `gh` (GitHub CLI) is installed and logged in as chema6785. After a push, follow the workflows with `gh run list --limit 5`, `gh run watch <id>` and `gh run view <id> --log-failed`. Don't use the browser or `curl` for this. If `gh` isn't on the PATH of the shell (it was installed recently), call it as `& "C:\Program Files\GitHub CLI\gh.exe"` in PowerShell.
+- **Don't read vendored or obsolete files:** `www/ocr/`, `www/pdf/`, `www/zxing.min.js`, `android-icons/` and the old `supabase.sql` / `supabase-2-…` to `supabase-4-…` files are huge or out of date. `.claude/settings.json` blocks `Read` and `Grep` on them. Use `supabase-5-esquema-completo.sql` for the schema.
+
 - **Run locally:** serve `www/` with any static server (for example `npx serve www` or `python -m http.server -d www`). The service worker only registers on `*.github.io`, so local runs aren't cached.
 - **Web deploy:** every push to `main` publishes `www/` to GitHub Pages (`.github/workflows/web.yml`).
 - **Android APK:** every push to `main` also runs `.github/workflows/apk.yml`. It runs `npx cap add android` fresh each time (there's no committed `android/` folder), patches the manifest and styles with `sed`/python (camera permission, `micarrito://` deep-link scheme, icons from `android-icons/`, bar colors), sets `versionCode` to the run number, signs with the keystore from repo secrets, and replaces the `apk` release. Native config changes therefore go in that workflow, not in an Android project. The workflow also writes `www/build.json` (`{t, sha}`), which the app reads to detect a newer APK.

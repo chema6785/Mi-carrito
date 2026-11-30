@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./www/ocr/**)",
+      "Read(./www/pdf/**)",
+      "Read(./www/zxing.min.js)",
+      "Read(./android-icons/**)",
+      "Read(./supabase.sql)",
+      "Read(./supabase-2-miembros.sql)",
+      "Read(./supabase-3-buscar.sql)",
+      "Read(./supabase-4-tiendas.sql)",
+      "Grep(./www/ocr/**)",
+      "Grep(./www/pdf/**)",
+      "Grep(./www/zxing.min.js)",
+      "Grep(./android-icons/**)",
+      "Grep(./supabase.sql)",
+      "Grep(./supabase-2-miembros.sql)",
+      "Grep(./supabase-3-buscar.sql)",
+      "Grep(./supabase-4-tiendas.sql)"
+    ]
+  }
+}
