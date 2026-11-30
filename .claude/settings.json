@@ -18,5 +18,20 @@
       "Grep(./supabase-3-buscar.sql)",
       "Grep(./supabase-4-tiendas.sql)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-pesados.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
